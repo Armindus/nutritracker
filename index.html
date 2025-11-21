@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aplicação para rastreamento de refeições e nutrição diária">
+    <meta name="theme-color" content="#10b981">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NutriTracker">
+    <title>NutriTracker - Rastreador de Refeições</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+        integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Nutrition Page -->
+        <div id="nutrition-page" class="page active">
+            <header>
+                <div class="header-top">
+                    <h1><i class="fas fa-utensils"></i> NutriTracker</h1>
+                    <button id="settings-btn" class="icon-btn" title="Configurações"><i class="fas fa-cog"></i></button>
+                </div>
+                <div class="date-controls">
+                    <button id="prev-day" class="icon-btn"><i class="fas fa-chevron-left"></i></button>
+                    <span id="current-date">Hoje</span>
+                    <button id="next-day" class="icon-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </header>
+
+            <div class="page-content">
+                <div class="main-summary">
+                    <div class="summary-card">
+                        <div class="summary-item">
+                            <span class="label">Calorias</span>
+                            <span class="value" id="total-calories">0</span>
+                            <span class="unit">kcal</span>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="summary-item">
+                            <span class="label">Proteína</span>
+                            <span class="value" id="total-protein">0</span>
+                            <span class="unit">g</span>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="summary-item">
+                            <span class="label">Hidratos</span>
+                            <span class="value" id="total-carbs">0</span>
+                            <span class="unit">g</span>
+                        </div>
+                    </div>
+                </div>
+
+                <main>
+                    <div class="meals-container">
+                        <div class="meal-section" data-meal="breakfast">
+                            <div class="meal-header">
+                                <h2><i class="fas fa-coffee"></i> Pequeno-almoço</h2>
+                                <span class="meal-total">0 kcal</span>
+                            </div>
+                            <ul class="food-list" id="list-breakfast"></ul>
+                            <button class="add-btn" onclick="openModal('breakfast')"><i class="fas fa-plus"></i>
+                                Adicionar</button>
+                        </div>
+
+                        <div class="meal-section" data-meal="lunch">
+                            <div class="meal-header">
+                                <h2><i class="fas fa-hamburger"></i> Almoço</h2>
+                                <span class="meal-total">0 kcal</span>
+                            </div>
+                            <ul class="food-list" id="list-lunch"></ul>
+                            <button class="add-btn" onclick="openModal('lunch')"><i class="fas fa-plus"></i>
+                                Adicionar</button>
+                        </div>
+
+                        <div class="meal-section" data-meal="snack">
+                            <div class="meal-header">
+                                <h2><i class="fas fa-cookie-bite"></i> Lanche</h2>
+                                <span class="meal-total">0 kcal</span>
+                            </div>
+                            <ul class="food-list" id="list-snack"></ul>
+                            <button class="add-btn" onclick="openModal('snack')"><i class="fas fa-plus"></i>
+                                Adicionar</button>
+                        </div>
+
+                        <div class="meal-section" data-meal="dinner">
+                            <div class="meal-header">
+                                <h2><i class="fas fa-utensils"></i> Jantar</h2>
+                                <span class="meal-total">0 kcal</span>
+                            </div>
+                            <ul class="food-list" id="list-dinner"></ul>
+                            <button class="add-btn" onclick="openModal('dinner')"><i class="fas fa-plus"></i>
+                                Adicionar</button>
+                        </div>
+
+                        <div class="meal-section" data-meal="supper">
+                            <div class="meal-header">
+                                <h2><i class="fas fa-moon"></i> Ceia</h2>
+                                <span class="meal-total">0 kcal</span>
+                            </div>
+                            <ul class="food-list" id="list-supper"></ul>
+                            <button class="add-btn" onclick="openModal('supper')"><i class="fas fa-plus"></i>
+                                Adicionar</button>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Evolution Page -->
+        <div id="evolution-page" class="page">
+            <div class="page-content">
+                <div class="evolution-header">
+                    <h2><i class="fas fa-chart-line"></i> Evolução (7 dias)</h2>
+                    <button id="export-pdf-btn" class="export-btn">
+                        <i class="fas fa-file-pdf"></i> Exportar PDF
+                    </button>
+                </div>
+
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3>Calorias (kcal)</h3>
+                        <canvas id="calories-chart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Proteína (g)</h3>
+                        <canvas id="protein-chart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Hidratos de Carbono (g)</h3>
+                        <canvas id="carbs-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="nutrition-page">
+                <i class="fas fa-utensils"></i>
+                <span>Nutrição</span>
+            </button>
+            <div class="creator-credit">Criado por Armando Ferreira</div>
+            <button class="nav-item" data-page="evolution-page">
+                <i class="fas fa-chart-line"></i>
+                <span>Evolução</span>
+            </button>
+        </nav>
+
+        <!-- Modal for adding food -->
+        <div id="add-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <h2 id="modal-title">Adicionar Alimento</h2>
+
+                <div class="ai-section">
+                    <button type="button" id="ai-analyze-btn" class="ai-btn">
+                        <i class="fas fa-camera"></i> Analisar com IA
+                    </button>
+                    <input type="file" id="image-input" accept="image/*" capture="environment" style="display: none;">
+                    <div id="ai-loading" class="hidden">
+                        <i class="fas fa-spinner fa-spin"></i> A analisar imagem...
+                    </div>
+                </div>
+
+                <form id="add-food-form">
+                    <div class="form-group">
+                        <label for="food-name">Nome do Alimento</label>
+                        <div class="input-with-btn">
+                            <input type="text" id="food-name" required placeholder="Ex: Aveia">
+                            <button type="button" id="ai-text-btn" class="icon-btn-small" title="Preencher com IA">
+                                <i class="fas fa-magic"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="food-calories">Calorias (kcal)</label>
+                            <input type="number" id="food-calories" required placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="food-protein">Proteína (g)</label>
+                            <input type="number" id="food-protein" required placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="food-carbs">Hidratos (g)</label>
+                            <input type="number" id="food-carbs" required placeholder="0">
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn">Salvar</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal" id="close-settings">&times;</span>
+                <h2>Configurações</h2>
+                <form id="settings-form">
+                    <div class="form-group">
+                        <label for="api-key">Google Gemini API Key</label>
+                        <input type="password" id="api-key" placeholder="Cole a sua chave API aqui">
+                        <p class="help-text">Necessário para a deteção de alimentos por IA.</p>
+                    </div>
+                    <button type="submit" class="submit-btn">Salvar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
