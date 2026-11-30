@@ -152,4 +152,4 @@ Para questões ou melhorias, contacte Armando Ferreira.
 
 ---
 
-**Desenvolvido com ❤️ por Armando Ferreira**
+**Desenvolvido com ❤️ por Armando Ferreira | SUD**
